@@ -1,18 +1,21 @@
 name: Release
+
+# Keeps a release PR open that bumps the version and CHANGELOG.md from the
+# Conventional Commits merged into main. Merging it tags vX.Y.Z and publishes
+# the GitHub release. Runs as the release GitHub App so that the release PR
+# gets CI and workflows triggered by the new tag start.
+# See https://github.com/delphinus/workflows
+
 on:
   push:
-    branches: [main]
-permissions:
-  contents: write
-  pull-requests: write
+    branches: [ main ]
+
+permissions: {}
+
 jobs:
   release-please:
-    runs-on: ubuntu-latest
-    steps:
-      # Keeps a release PR open that bumps the version and CHANGELOG.md from the
-      # Conventional Commits merged into main. Merging it tags vX.Y.Z and publishes
-      # the GitHub release.
-      - uses: googleapis/release-please-action@v4
-        with:
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+    uses: delphinus/workflows/.github/workflows/release-please.yml@main
+    with:
+      client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
